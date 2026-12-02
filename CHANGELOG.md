@@ -6,6 +6,18 @@ to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.35.0] — 2026-12-02
+
+**Do this once after updating:** re-import the Desktop Bridge plugin in Figma, from
+Plugins → Development → Import plugin from manifest →
+`~/.figma-console-mcp/plugin/manifest.json`. This release moves to a newer Figma
+server, which comes with a newer bridge. Start your agent once first, so the new
+files are there to import.
+
+On Cursor, re-running the installer updates the server for you. On Codex or another
+agent, change `figma-console-mcp@1.40.8` to `figma-console-mcp@1.46.0` in the config
+you added it to.
+
 ### Changed
 
 - **`/throughline:check-figma` measures a focus state drawn as a stroke.** On a
