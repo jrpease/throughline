@@ -256,12 +256,12 @@ operation, pass an explicit `timeout` sized to the work — a good rule is
 **`node_count * 3000` ms** (e.g. a 9-card status write-back → `timeout: 30000`).
 Load fonts once and reuse where possible rather than re-loading per node.
 
-**But `figma_execute` is effectively capped at ~30s regardless of the `timeout` you
-pass** — a bigger number is not honored past that ceiling. So `node_count * 3000` is
-only a guide *up to* the cap; a build that genuinely needs more than ~30s must be
-**chunked into multiple `figma_execute` calls**, not handed a larger timeout. Design
-large builds for the cap from the start — the 108-variant Button was built as **3× 36-
-variant passes**. (This is the same ceiling behind the WRAP-chunking rule below.)
+**`figma_execute` accepts a `timeout` of up to 300000 ms (5 minutes)**, but still
+**chunk a large build into multiple `figma_execute` calls** of about 30s or less
+rather than handing one call a bigger timeout. A script that times out keeps running
+in Figma (below), so a smaller call leaves less to find and clean up. Design large
+builds that way from the start — the 108-variant Button was built as **3× 36-variant
+passes**. Save the longer timeout for work that can't be split.
 
 **A timeout doesn't stop the script.** The call returns an error, but the code keeps
 running in the plugin, and anything it creates after that lands outside the
@@ -272,7 +272,7 @@ remove it before trying again.
 ## Large wrapped auto-layout (`layoutWrap = "WRAP"`) is expensive — chunk it
 
 Building a large grid as a **single `layoutWrap = "WRAP"` frame in one
-`figma_execute` call** can exceed the execute budget (~30s) and roll back the
+`figma_execute` call** can exceed the call's `timeout` and roll back the
 *entire* call. WRAP relayout cost grows disproportionately with cell count. For
 large grids (e.g. a 30+ cell color or variant grid), build **manual rows** —
 nested horizontal auto-layout frames inside a vertical parent — instead of one
