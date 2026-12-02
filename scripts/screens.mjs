@@ -24,7 +24,7 @@
 // STORE: <system>/design-system/screens.json
 //   { screens: { "<side>:<folded screen>" | "figma@<fileKey>:<folded screen>": {
 //     side, screen, target, at, plan,
-//     components: { <components.meta key>: contract fingerprint | null },
+//     components: { <components.meta key, or the name used when it has none>: contract fingerprint | null },
 //     componentsPage?, iconsPage?, fileKey?, library?: { pages } } } }
 //   A code target is stored relative to --system. A re-record replaces the entry.
 //
@@ -65,8 +65,10 @@ export function plannedComponents(plan, inventory) {
 export function recordScreen(store, entry, names, lookup) {
   const components = {};
   for (const name of names) {
+    // A component the manifest doesn't list is untracked too, under the name the
+    // screen used: leaving it out would read as clean.
     const hit = lookup(name);
-    if (hit) components[hit.key] = hit.fingerprint;
+    components[hit?.key ?? name] = hit?.fingerprint ?? null;
   }
   return { screens: { ...(store?.screens ?? {}), [screenKey(entry.side, entry.screen, entry.fileKey)]: { ...entry, components } } };
 }

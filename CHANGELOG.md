@@ -44,6 +44,13 @@ to [Semantic Versioning](https://semver.org).
   server the limit is 5 minutes. Large builds should still be split into calls of
   about 30 seconds, because a script that times out keeps running in Figma.
 
+### Fixed
+
+- **Drift reports a component `design-system.json` doesn't list as untracked.**
+  Recording a composed screen left it out, so `/throughline:drift` called the
+  screen clean without ever checking that component. Screens recorded before this
+  pick it up when they're composed again.
+
 ## [0.34.0] — 2026-11-06
 
 ### Added

@@ -156,6 +156,17 @@ test('a component built but never documented is recorded untracked; a figma scre
   assert.deepEqual([s.broken, s.stale, s.untracked], [[], [], ['Spinner']]);
 });
 
+test('a component the manifest does not list is recorded untracked, not left out', () => {
+  const dir = system();
+  const description = { screen: 'S', page: 'Screens', width: 390, root: { layout: 'vertical', children: [{ component: 'icon-button' }, { component: 'Button' }] } };
+  const store = recordScreen(null, { side: 'figma', screen: 'S', target: 'Screens', at: '2026-12-02', plan: description, fileKey: 'PROD', library: { pages: ['Screens'] } },
+    describedComponents(description), (n) => contractOf(dir, manifestOf(dir), n));
+  assert.deepEqual(Object.keys(store.screens['figma@PROD:s'].components).sort(), ['Button', 'icon-button']);
+  const [s] = run(dir, store, {});
+  assert.deepEqual([s.broken, s.stale, s.untracked], [[], [], ['icon-button']]);
+  assert.match(formatReport([s], null).join('\n'), /untracked \(no doc record\): icon-button/);
+});
+
 test('forget removes one entry and reports a missing one', () => {
   const dir = system();
   const store = recordCode(dir);
