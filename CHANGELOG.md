@@ -28,6 +28,10 @@ to [Semantic Versioning](https://semver.org).
   overwriting each other. Tested in a live Figma session: status probe,
   `figma_execute`, screenshots, `figma_get_variables` (473 variables in 12
   collections) and `figma_analyze_component_set` on a 160-variant Button set.
+- **The Figma scripting reference gives the real `figma_execute` time limit.** It
+  said calls stop at about 30 seconds whatever `timeout` you pass. With the new
+  server the limit is 5 minutes. Large builds should still be split into calls of
+  about 30 seconds, because a script that times out keeps running in Figma.
 
 ## [0.34.0] — 2026-11-06
 
