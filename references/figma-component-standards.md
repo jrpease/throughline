@@ -114,7 +114,9 @@ as a readable grid so it's scannable in Figma and predictable run-to-run:
     single squished row. Use explicit coordinates for matrices larger than ~1 row.
   - **Don't use `figma_arrange_component_set` on a set already inside a doc card** — it
     **recreates the set inside its own labeled white container**, detaching it from a
-    hand-built card. Use it only for a standalone set you haven't yet placed.
+    hand-built card. Use it only for a standalone set you haven't yet placed, and only if
+    it's listed: it's in the server's `components` group, which starts switched off.
+    Otherwise set the coordinates yourself.
 
 This ordering is deterministic: given the same matrix, the set looks the same every
 run, and it mirrors how the states/types map to code props.

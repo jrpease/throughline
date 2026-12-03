@@ -6,6 +6,30 @@ to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Changed
+
+- **The Figma MCP server is pinned to `figma-console-mcp@2.5.1`** (was 1.46.0). It
+  needs Node 20 or newer, and ships Desktop Bridge plugin 2.1.2 (was 1.41.5). To
+  update the bridge, close it in Figma and run it again. If it still shows the old
+  version, import it once more: Plugins → Development → Import plugin from manifest →
+  `~/.figma-console-mcp/plugin/manifest.json`. On Cursor, re-run the installer. On
+  Codex or another agent, change the version in the config you added, and add
+  `FIGMA_TOOLSETS` set to `inspect` beside the token. (#216)
+- **The server lists about 50 tools instead of 130.** Version 2 starts with most of them off,
+  and ThroughLine turns on the group it uses. An agent can switch on the others when
+  you ask for something that needs them.
+
+### Added
+
+- **ThroughLine says when your Figma server or bridge isn't the one it was tested
+  with.** It tells you once, with how to update, and carries on. It stops only when a
+  tool the step needs isn't there.
+
+### Fixed
+
+- **Setup no longer asks for a pairing code**, which the bridge doesn't need on your own
+  computer, and says where to find the plugin file.
+
 ## [0.35.0] — 2026-12-02
 
 **Do this once after updating:** re-import the Desktop Bridge plugin in Figma, from
