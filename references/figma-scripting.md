@@ -105,9 +105,19 @@ that fits:
 
 | What you see | What to do |
 |---|---|
-| `bundledPluginVersion` isn't 2.1.2 | This isn't the server we tested. Say so once, with the bridge version it ships, and carry on. |
+| `bundledPluginVersion` isn't 2.1.2 | This isn't the server we tested. Say so once, with the bridge version it ships, and carry on. When that version is older than ours, add the server steps below. When it's newer, don't suggest going back. |
 | `pluginUpdateAvailable: true` on the target file (`connectedFile`, or its entry in `connectedFiles`) | The bridge is older than the server expects. Say so once, with both versions and the steps below, and carry on. |
 | `pluginVersion` is newer than `bundledPluginVersion` | Nothing. It works, and there's nothing for the user to do. |
+
+**Updating the server:**
+- **Claude Code:** it comes with ThroughLine, so run
+  `/plugin marketplace update throughline-marketplace` and restart.
+- **Cursor:** re-run the ThroughLine installer and restart Cursor.
+- **Codex or another agent:** the user added the config by hand, so they change it by
+  hand. Set the package to `figma-console-mcp@2.5.1`, add `FIGMA_TOOLSETS` set to
+  `inspect` beside `FIGMA_ACCESS_TOKEN`, and restart the agent.
+
+If it's a server they set up for something else, changing it is up to them.
 
 **Updating the bridge:** close the Desktop Bridge plugin in Figma and run it again. If
 the version hasn't changed, import it once more: Plugins → Development → Import plugin

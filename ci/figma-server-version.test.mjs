@@ -22,6 +22,8 @@ test('the versions preflight and the README name the pinned Figma server', () =>
   assert.ok(BRIDGE[pin], `add the bridge version figma-console-mcp ${pin} ships to BRIDGE`);
   assert.ok(scripting.includes(`**bridge\nplugin ${BRIDGE[pin]}**`), 'references/figma-scripting.md names another bridge version');
   assert.ok(scripting.includes(`\`bundledPluginVersion\` isn't ${BRIDGE[pin]} |`), 'the preflight table compares with another bridge version');
+  // The steps an old install is given must name the server we pin.
+  assert.deepEqual([...scripting.matchAll(/figma-console-mcp@([\w.]+)/g)].map((m) => m[1]), [pin]);
   assert.ok(read('README.md').includes(`pinned to version ${pin},`), 'README.md names another server version');
 });
 
