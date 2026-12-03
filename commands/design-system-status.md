@@ -2,7 +2,11 @@
 description: Show a plain-language summary of where this folder stands — the design system's state, or the library it designs on — what's set up, what's not, and sensible next steps.
 ---
 
-First, check which kind of folder this is. If `design-system.json` is missing,
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/update-check.mjs`. If it prints a line, a
+newer ThroughLine is out: pass that line on once, then carry on without waiting for an
+answer. If it prints nothing or fails, say nothing about it.
+
+Next, check which kind of folder this is. If `design-system.json` is missing,
 skip straight to the last two paragraphs (a library folder, or nothing set up)
 and stop there. Otherwise, read `design-system.json` and present a clear,
 plain-language summary of where the user's design system stands. This is the "where am I?" command — especially
