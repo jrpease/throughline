@@ -187,8 +187,8 @@ unbinds everything. A rename keeps the id; a delete+create does not.
 2. **Snapshot bindings before.** Run the binding-survival audit in
    `${CLAUDE_PLUGIN_ROOT}/references/figma-scripting.md` to record the total consuming
    binding count *before* any change. This is your guardrail-3 tripwire.
-3. **Rename / realign in place.** Use the rename operation that keeps the id (e.g.
-   `figma_rename_variable` / setting `variable.name`), and update values in place. Map
+3. **Rename / realign in place.** Rename by setting `variable.name` in `figma_execute`,
+   which keeps the id, and update values in place. Map
    old names to the new two-tier scheme; record each old→new mapping (the crosswalk
    consumes it later via `token-crosswalk-builder`).
 4. **Snapshot bindings after, and assert equality.** Re-run the binding-survival audit.

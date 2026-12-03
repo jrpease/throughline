@@ -67,6 +67,7 @@ node ci/check-pinned-runs.mjs      # guard every package run against unpinned ve
 node scripts/build-state-baseline.mjs --check  # guard the generated state table
 node ci/compile-native-output.mjs <dir>  # compile generated Tokens.kt/.swift (not a CI gate)
 node ci/compile-native-output.mjs <dir> --allow-missing  # tolerate one absent toolchain
+node ci/figma-live-run.mjs all   # test the pinned Figma server in real files (not a CI gate)
 ```
 
 `--allow-missing` downgrades a compiler that is not on `PATH` from a failure to
@@ -99,6 +100,27 @@ This module's logic tests *do* run under `node --test`, like the validators abov
 never against a real compiler. The suite injects a fake environment, so it stays
 green on a runner with neither toolchain installed. Only the CLI invocations
 above reach `kotlinc` and `swiftc`.
+
+## Changing the Figma server version
+
+Nothing in CI reaches Figma, so every gate passes on a server that breaks everything.
+After changing `figma-console-mcp` in `.mcp.json`:
+
+1. **Read upstream's changelog** between the two versions, and check that every tool the
+   repo names is still there and on.
+2. **Regenerate** with `node scripts/adapters/generate.mjs`.
+   `ci/figma-server-version.test.mjs` then says which prose still names the old version,
+   and asks for the bridge version the new server ships.
+3. **Run `node ci/figma-live-run.mjs all`.** It needs Figma Desktop open next to the
+   terminal, with the Desktop Bridge running in the three files in
+   `ci/figma-live-run.json`. It writes to them, deletes what it made, and
+   compares each file's pages, variables and the page it used with how they started. It asks for the tab it needs. If a run times out, make Figma
+   visible, then run `node ci/figma-live-run.mjs clean`.
+4. **Tell users in the changelog** when the bridge version changed, and that Codex and
+   generic installs change the version by hand.
+
+Starting a server replaces the bridge files every server on the computer shares, so
+don't start another agent during a run.
 
 ## An e2e run that expects no change must prove it could see one
 

@@ -290,22 +290,30 @@ If they're unsure where that is, walk them to it, but you never see or handle
 the token. Reassure them this is normal and good — their password-like token
 stays theirs.
 
-### 4c. Run the desktop bridge plugin and pair
+### 4c. Run the desktop bridge plugin
 
 The Console MCP talks to Figma through a small "bridge" plugin running inside
 the desktop app.
 
-1. Import/run the Figma Console MCP **Desktop Bridge** plugin in their open
-   Figma file (one-time import; the setup docs for the MCP cover the exact
-   import step).
-2. The plugin shows a **pairing code**.
-3. Tell the user to keep the plugin panel open. When they ask you (in chat) to
-   connect, you'll initiate the connection and they'll enter/confirm the pairing
-   code in the plugin panel to authorize it.
+1. **Import it, once.** In the Figma desktop app, with their file open: Plugins →
+   Development → Import plugin from manifest, then choose
+   `~/.figma-console-mcp/plugin/manifest.json`. The Figma server puts that file
+   there when it starts. The folder is hidden on a Mac, so have them press ⌘⇧G in
+   the file dialog and paste the path. If the file isn't there, the server hasn't
+   started yet: restart the agent (4d), and if it's still missing, go to failure A in
+   Step 6 before anything else here.
+2. **Run it:** Plugins → Development → Figma Desktop Bridge.
+3. **Keep its window open.** It finds the server on this computer by itself. There's
+   no code to enter: the code field in that window is for a cloud setup ThroughLine
+   doesn't use.
 
-Explain the shape of it plainly: "Figma needs to know it's really you allowing
-this. The little plugin window shows a short code; you'll confirm it, and then
-the agent and Figma are linked for this session."
+Explain the shape of it plainly: "This little plugin is how the agent reaches your
+file. It only talks to the helper running on your own computer, and closing its
+window cuts the connection."
+
+Then check the versions, as the versions preflight in
+`.throughline/references/figma-scripting.md` says. An out-of-date bridge is
+worth a sentence, and never a reason to stop.
 
 ### 4d. Restart the MCP client if needed
 
@@ -353,7 +361,7 @@ on demand by `npx`. If the error text mentions `npx`, `npm`, `EACCES`,
 `permission denied`, `ENOENT`, a cache path like `~/.npm/_cacache`, or a network
 / registry timeout, the *server process itself* failed to come up — this is an
 environment problem, not a Figma or token problem. Walking the user through
-tokens or pairing here is useless. Diagnose in order:
+tokens or the bridge here is useless. Diagnose in order:
 
 - **npm cache permission error (`EACCES` writing to `~/.npm`).** This is the
   common one. It means some files in the user's npm cache are owned by `root`,
@@ -374,13 +382,14 @@ tokens or pairing here is useless. Diagnose in order:
   liveness check.
 - **Network / registry timeout.** Have them check their connection (and any
   VPN/proxy/corporate registry), then retry.
-- **`node`/`npm` not installed.** `npx` needs Node.js. If it's missing entirely,
-  point them to install Node (nodejs.org LTS) and retry.
+- **`node`/`npm` missing or too old.** The Figma server needs Node.js 20 or newer
+  (`node --version` shows theirs). If it's missing or older, point them to install
+  Node (nodejs.org LTS) and retry.
 
 **B. The server started but the connection failed.** If there's no launch error
 and the server is clearly running, diagnose gently and in order: Is the desktop
 app open with the file? If they added a token, was it placed correctly (have them re-check,
-without showing you the value)? Is the bridge plugin running and paired? Did the
+without showing you the value)? Is the bridge plugin running in that file? Did the
 client need a restart? Walk them back through the relevant sub-step.
 
 Do not move on until the liveness check passes.
@@ -441,9 +450,11 @@ restore point:
   `figma_get_file_versions`) or have the user name a Figma version so there's a known-good
   point to restore to. The plugin can read versions; it does not auto-create named
   versions, so if none exists, ask the user to add one ("File → Save to version
-  history") and record that you did. If the user skipped the access token and
-  the version read fails, say in one sentence that you can't read version history
-  without it, and have them name the version themselves.
+  history") and record that you did. That tool is in the server's `docs` group, which
+  starts switched off, so turn it on first with `figma_enable_toolsets`. If it can't be
+  turned on, or the read fails because the user skipped the access token, say in one
+  sentence that you can't read version history, and have them name the version
+  themselves.
 - **Token export** — if the repo already emits tokens, snapshot the current generated
   output (git is the natural baseline once `workspace.stage` is `local-git`+).
 

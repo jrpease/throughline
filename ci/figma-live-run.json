@@ -1,0 +1,44 @@
+{
+  "component": { "name": "Throughline Plugin Test", "fileKey": "OCiZiGpsJ4ncPD8r205BjC", "page": "Cover" },
+  "system": {
+    "name": "Zygarden Design System",
+    "fileKey": "k5EV3vXCZ7eTKFgqS0TMFv",
+    "page": "Throughline phase 1b test",
+    "cardFill": { "collection": "Color Semantic", "name": "color/bg/canvas" },
+    "docCardTextStyles": { "title": "h2", "bandTitle": "h4", "body": "bodyMd", "caption": "caption" },
+    "docCardVariables": {
+      "textDefault": { "collection": "Color Semantic", "name": "color/text/primary" },
+      "textMuted": { "collection": "Color Semantic", "name": "color/text/secondary" },
+      "tonePositive": { "collection": "Color Semantic", "name": "color/status/success/text" },
+      "toneNegative": { "collection": "Color Semantic", "name": "color/status/danger/text" },
+      "toneCaution": { "collection": "Color Semantic", "name": "color/status/warning/text" },
+      "border": { "collection": "Color Semantic", "name": "color/stroke/default" },
+      "spacePadding": { "collection": "Spacing Semantic", "name": "spacing/space/6" },
+      "spaceRowGap": { "collection": "Spacing Semantic", "name": "spacing/space/8" },
+      "spaceBlockGap": { "collection": "Spacing Semantic", "name": "spacing/space/6" },
+      "spaceItemGap": { "collection": "Spacing Semantic", "name": "spacing/space/2" },
+      "surfaceBand": { "collection": "Color Semantic", "name": "color/bg/surface/1" },
+      "surfaceHeader": { "collection": "Color Semantic", "name": "color/bg/surface/1" },
+      "textOnHeader": { "collection": "Color Semantic", "name": "color/text/primary" },
+      "radiusBand": { "collection": "Radius Semantic", "name": "radius/card" }
+    }
+  },
+  "product": {
+    "name": "Zygarden.gg",
+    "fileKey": "948SPugP1tqqLpLleHZOsU",
+    "page": "Throughline phase 1b test",
+    "libraryPages": ["Throughline phase 1b test", "↳ Registration"],
+    "description": {
+      "width": 390,
+      "modes": { "Color Semantic": "Dark" },
+      "root": {
+        "layout": "vertical", "gap": "spacing/space/4", "padding": "spacing/space/6", "fill": "color/bg/canvas",
+        "children": [
+          { "text": "Live run", "style": "h1", "color": "color/text/primary" },
+          { "text": "A temporary screen. The live run deletes it.", "style": "bodyMd", "color": "color/text/secondary", "sizing": { "horizontal": "fill" } },
+          { "component": "button", "props": { "type": "primary", "state": "default", "size": "comfort" } }
+        ]
+      }
+    }
+  }
+}

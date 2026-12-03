@@ -41,10 +41,11 @@ Add the following MCP server to your agent (Figma access):
       "command": "npx",
       "args": [
         "-y",
-        "figma-console-mcp@1.46.0"
+        "figma-console-mcp@2.5.1"
       ],
       "env": {
-        "FIGMA_ACCESS_TOKEN": "${FIGMA_ACCESS_TOKEN}"
+        "FIGMA_ACCESS_TOKEN": "${FIGMA_ACCESS_TOKEN}",
+        "FIGMA_TOOLSETS": "inspect"
       }
     }
   }

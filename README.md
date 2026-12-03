@@ -124,6 +124,7 @@ Everything above was created during a single working session and synced directly
 | | |
 |---|---|
 | **A supported agent** | Required — [Claude Code](https://docs.claude.com/en/docs/claude-code) (native plugin), or **Cursor**, **Codex**, or any **AGENTS.md**-aware agent via `npx @radicool/throughline@0.35.0 init`. |
+| **Node.js** | Required, **version 20 or newer**. Your agent uses it to start the Figma server. |
 | **Figma** | Required, **desktop app** (the browser version causes connection errors). **Professional plan or higher recommended** — multi-mode variables (Light/Dark, brand themes) need it. |
 | **Figma access token** | Optional — only for the few Figma calls the Desktop Bridge can't make, like reading a published library. Without it, you work through the bridge alone. The setup skill walks you through it; your token stays yours and is never shared in chat. |
 | **GitHub** (or similar) | Optional — only when you're ready to graduate to a real remote repo with PRs and CI. |
@@ -132,7 +133,7 @@ Everything above was created during a single working session and synced directly
 
 ThroughLine runs one local server. Nothing leaves your machine unless you choose it below.
 
-- **One local MCP server.** Installing the plugin registers [`figma-console-mcp`](https://www.npmjs.com/package/figma-console-mcp), pinned to version 1.46.0, which your agent starts on your computer with `npx`. It reaches the Figma desktop app through the Desktop Bridge plugin you run in Figma. That's how ThroughLine reads and writes your file. For the Figma calls the bridge can't make, it uses a Figma access token if you give it one. Claude Code asks for the token as a plugin setting and keeps it in your system's secure credential store. It's optional. The Cursor, Codex and generic installs read it from `FIGMA_ACCESS_TOKEN` instead.
+- **One local MCP server.** Installing the plugin registers [`figma-console-mcp`](https://www.npmjs.com/package/figma-console-mcp), pinned to version 2.5.1, which your agent starts on your computer with `npx` (it needs Node 20 or newer). It reaches the Figma desktop app through the Desktop Bridge plugin you run in Figma. That's how ThroughLine reads and writes your file. For the Figma calls the bridge can't make, it uses a Figma access token if you give it one. Claude Code asks for the token as a plugin setting and keeps it in your system's secure credential store. It's optional. The Cursor, Codex and generic installs read it from `FIGMA_ACCESS_TOKEN` instead.
 - **Files in your repo.** The skills write design-system files where you point them: token sources, the Style Dictionary build, components, stories, `design-system.json`, and the proof records in `design-system/proof/`. The helper scripts they install read and write local files and make no network calls.
 - **GitHub, if you choose it.** `repository-builder` offers to create a GitHub repository and push to it, and shows you the command and waits for your yes before it runs. Once your repo is on GitHub, each token sync lands there as a pull request for you to review. Stay at a local folder or local git and nothing goes to GitHub.
 - **Chromatic, if you choose it.** Setting up Chromatic adds a CI workflow that uploads your Storybook to your Chromatic project, using a `CHROMATIC_PROJECT_TOKEN` you place yourself. Skip that step and nothing goes to Chromatic.
@@ -158,7 +159,12 @@ Then start with:
 
 This is the reliable entry point for both ways in. It asks first: are you building a design system, or designing on a Figma library your team already uses? Building a system runs environment setup ahead of anything else. Designing on a library only connects Figma, writes nothing else, and sends you to `/throughline:compose-figma` with that file open. (You can also just say *"let's set up my design system"*, but if you have other plugins installed that grab "let's build…" style phrases, the slash command guarantees ThroughLine takes the wheel.)
 
-Update anytime with `/plugin marketplace update throughline-marketplace`.
+Update anytime from a terminal, then restart Claude Code. The first command refreshes the list, and the second updates the plugin:
+
+```
+claude plugin marketplace update throughline-marketplace
+claude plugin update throughline@throughline-marketplace
+```
 
 #### Cursor, Codex, or a generic AGENTS.md agent
 

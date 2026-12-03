@@ -72,6 +72,14 @@ wrong document.
 4. **If it still doesn't match, stop.** Name both files. The usual cause is that
    the target file does not have the Desktop Bridge plugin open.
 
+**Check the versions from the same status read.** The first time you run this in a
+session, also run the versions preflight in the next section. It never stops you.
+
+**If a pinned file closes, the pin holds.** With `figma_navigate` (`lock: true`), calls
+without a `fileKey` are refused until that file reconnects, and unpinning it while it's
+closed fails with `FILE_NOT_CONNECTED`. Ask the user to run the Desktop Bridge in that
+file again, or `figma_navigate` to a file that is connected.
+
 Run this before the first write, and again right before any replace — the
 build-verify-then-replace finalize deletes the existing node, so it is the write
 that destroys work in the wrong file. The `figma-executor` agent runs it as step 1
@@ -86,6 +94,52 @@ live bridge pointing at the *wrong file*. (Observed live: a status probe reporte
 the intended file connected, but by write time the active file had drifted to a
 different open document, and the build failed with "collection not found" until a
 `figma_navigate` corrected it.)
+
+## Preflight: server and bridge versions (warn, don't block)
+
+ThroughLine is tested with **server `figma-console-mcp` 2.5.1**, which ships **bridge
+plugin 2.1.2**. They're numbered separately. People can have others: a bridge they
+haven't updated, or a Figma server of their own next to ours. Read the
+`figma_get_status` you already called, under `transport.websocket`, and act on every row
+that fits:
+
+| What you see | What to do |
+|---|---|
+| `bundledPluginVersion` isn't 2.1.2 | This isn't the server we tested. Say so once, with the bridge version it ships, and carry on. When that version is older than ours, add the server steps below. When it's newer, don't suggest going back. |
+| `pluginUpdateAvailable: true` on the target file (`connectedFile`, or its entry in `connectedFiles`) | The bridge is older than the server expects. Say so once, with both versions and the steps below, and carry on. |
+| `pluginVersion` is newer than `bundledPluginVersion` | Nothing. It works, and there's nothing for the user to do. |
+
+**Updating the server:**
+- **Claude Code:** it comes with ThroughLine, so restart Claude Code first, in case an
+  update is waiting. If it's still older, update ThroughLine. In a terminal: `claude plugin marketplace update throughline-marketplace`, then
+  `claude plugin update throughline@throughline-marketplace`, then restart Claude Code.
+- **Cursor:** re-run the ThroughLine installer and restart Cursor.
+- **Codex or another agent:** the user added the config by hand, so they change it by
+  hand. Set the package to `figma-console-mcp@2.5.1`, add `FIGMA_TOOLSETS` set to
+  `inspect` beside `FIGMA_ACCESS_TOKEN`, and restart the agent.
+
+If it's a server they set up for something else, changing it is up to them.
+
+**Updating the bridge:** close the Desktop Bridge plugin in Figma and run it again. If
+the version hasn't changed, import it once more: Plugins → Development → Import plugin
+from manifest, and choose the file at `pluginPath` in the status. If it's still the old
+one, another Figma server on this computer started later and put its older bridge there,
+since they all share that folder. Have the user update or close the other one, restart
+this agent, and run the plugin again.
+
+**Once** means once per session, not once per call. A subagent can't talk to the user, so
+it puts the mismatch in its result, and whoever dispatched it passes it on, the first time
+only.
+
+**Stop only when a tool the step needs isn't there**: it isn't listed, or the call
+returns `Tool <name> disabled`. The server keeps some tools in groups that start switched
+off. ThroughLine's own config turns on the one it needs (`FIGMA_TOOLSETS=inspect`); a
+server the user set up may not. Try `figma_enable_toolsets` if you have it. If the tool
+still isn't there, stop and name it and what needed it. Where the step gives another
+way, use that instead of stopping.
+
+**In Claude Code, when both servers are connected, use ours**: the tools named
+`mcp__plugin_throughline_figma-console__*` rather than `mcp__figma-console__*`.
 
 ## Read discipline: never report "empty" without a verified read (B1/B2)
 
