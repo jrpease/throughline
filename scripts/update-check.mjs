@@ -11,7 +11,7 @@
 //
 // The installed version is <root>/version.json, which install.mjs writes into
 // .throughline/, or else the plugin's own package.json.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -61,7 +61,13 @@ export async function checkForUpdate({ root, env = process.env, fetcher = fetch 
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node resolves symlinks in import.meta.url but not in argv, so a symlinked ~/.claude
+// would otherwise never match, and print nothing.
+function isDirectInvocation() {
+  try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isDirectInvocation()) {
   const line = await checkForUpdate({ root: join(dirname(fileURLToPath(import.meta.url)), '..') });
   if (line) console.log(line);
 }

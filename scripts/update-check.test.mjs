@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isNewer, installed, checkForUpdate } from './update-check.mjs';
 import { install } from './install.mjs';
 
@@ -63,4 +65,19 @@ test('the request carries only the package name', async () => {
   await checkForUpdate({ root: plugin('0.35.0'), env: {}, fetcher: async (...args) => { call = args; return { ok: false }; } });
   assert.equal(call[0], 'https://registry.npmjs.org/@radicool/throughline/latest');
   assert.deepEqual(Object.keys(call[1]), ['signal']);
+});
+
+test('run as a command it prints the line, through a symlinked folder too', () => {
+  const real = plugin('0.35.0');
+  mkdirSync(join(real, 'scripts'));
+  copyFileSync(fileURLToPath(new URL('./update-check.mjs', import.meta.url)), join(real, 'scripts/update-check.mjs'));
+  const link = join(mkdtempSync(join(tmpdir(), 'tl-link-')), 'plugin');
+  symlinkSync(real, link);
+  const stub = "data:text/javascript,globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: '0.36.0' }) });";
+  const { THROUGHLINE_NO_UPDATE_CHECK: _, ...env } = process.env;
+  for (const dir of [real, link]) {
+    const run = spawnSync(process.execPath, ['--import', stub, join(dir, 'scripts/update-check.mjs')], { encoding: 'utf8', env });
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^ThroughLine 0\.36\.0 is out \(this is 0\.35\.0\)\..*\n$/);
+  }
 });
