@@ -110,8 +110,9 @@ that fits:
 | `pluginVersion` is newer than `bundledPluginVersion` | Nothing. It works, and there's nothing for the user to do. |
 
 **Updating the server:**
-- **Claude Code:** it comes with ThroughLine, so run
-  `/plugin marketplace update throughline-marketplace` and restart.
+- **Claude Code:** it comes with ThroughLine, so update
+  that. In a terminal: `claude plugin marketplace update throughline-marketplace`, then
+  `claude plugin update throughline@throughline-marketplace`, then restart Claude Code.
 - **Cursor:** re-run the ThroughLine installer and restart Cursor.
 - **Codex or another agent:** the user added the config by hand, so they change it by
   hand. Set the package to `figma-console-mcp@2.5.1`, add `FIGMA_TOOLSETS` set to

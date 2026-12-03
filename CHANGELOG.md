@@ -27,6 +27,8 @@ to [Semantic Versioning](https://semver.org).
 
 ### Fixed
 
+- **The README's update command now updates the plugin.** It only refreshed the
+  marketplace list, which left the installed version where it was.
 - **Setup no longer asks for a pairing code**, which the bridge doesn't need on your own
   computer, and says where to find the plugin file.
 
