@@ -113,8 +113,8 @@ After changing `figma-console-mcp` in `.mcp.json`:
    and asks for the bridge version the new server ships.
 3. **Run `node ci/figma-live-run.mjs all`.** It needs Figma Desktop open next to the
    terminal, with the Desktop Bridge running in the three files in
-   `ci/figma-live-run.json`. It writes to them, deletes what it made and checks each is
-   back to how it started. It asks for the tab it needs. If a run times out, make Figma
+   `ci/figma-live-run.json`. It writes to them, deletes what it made, and
+   compares each file's pages, variables and the page it used with how they started. It asks for the tab it needs. If a run times out, make Figma
    visible, then run `node ci/figma-live-run.mjs clean`.
 4. **Tell users in the changelog** when the bridge version changed, and that Codex and
    generic installs change the version by hand.

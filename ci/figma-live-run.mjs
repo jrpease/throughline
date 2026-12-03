@@ -79,11 +79,12 @@ async function startServer() {
     try { data = JSON.parse(raw); } catch { /* not JSON */ }
     return { ok: !m.result.isError, data, raw, content: m.result.content };
   };
-  // figma_execute in one named file. Throws on failure; a Timeout means it may still be running.
+  // figma_execute in one named file. Throws on failure; a Timeout means it may still be
+  // running, which a bridge that dropped mid-call can't rule out either.
   const execute = async (fileKey, code, timeout = 30000) => {
     const r = await call('figma_execute', { fileKey, code, timeout });
     if (r.ok && r.data?.success) return r.data.result;
-    throw new (/timed out|still busy/i.test(r.raw) ? Timeout : Error)(r.data?.error ?? r.raw);
+    throw new (/timed out|still busy|reconnect|disconnect|connection|switched files/i.test(r.raw) ? Timeout : Error)(r.data?.error ?? r.raw);
   };
   return {
     version: init.result.serverInfo.version,
@@ -150,6 +151,7 @@ const snapshot = (server, fileKey, page) => server.execute(fileKey, `
     collections: (await figma.variables.getLocalVariableCollectionsAsync()).length,
     variables: (await figma.variables.getLocalVariablesAsync()).length,
     kitFile: figma.root.getSharedPluginData('throughline', 'docKitFile'),
+    liveRunKit: figma.root.getSharedPluginData('throughline', 'liveRunKit'),
   };`);
 
 // Runs a writing test, then its cleanup, then compares the file with its start.
@@ -172,6 +174,23 @@ async function reversible(server, file, body, cleanup) {
   check(`${file.name} is back to how it started`, q(after) === q(before), { before, after });
 }
 
+// The kit this run draws is marked on the file's root before it exists, and deleted only
+// on that mark: a real kit looks the same. Safe to call when there is nothing to delete.
+const markKit = (server, fileKey) => server.execute(fileKey, "figma.root.setSharedPluginData('throughline', 'liveRunKit', 'drawn by ci/figma-live-run.mjs'); return true;");
+const removeKit = (server, fileKey) => server.execute(fileKey, `
+  if (!figma.root.getSharedPluginData('throughline', 'liveRunKit')) return false;
+  const kit = figma.root.children.find((p) => p.name === 'Documentation Kit');
+  if (kit) {
+    await kit.loadAsync();
+    const other = kit.children.filter((n) => !/^(_Doc\\/|Status=)/.test(n.name));
+    if (other.length) throw new Error('the Documentation Kit page holds something this run did not draw (' + other[0].name + '): delete the page by hand');
+    if (figma.currentPage.id === kit.id) await figma.setCurrentPageAsync(figma.root.children.find((p) => p.id !== kit.id));
+    kit.remove();
+  }
+  figma.root.setSharedPluginData('throughline', 'docKitFile', '');
+  figma.root.setSharedPluginData('throughline', 'liveRunKit', '');
+  return Boolean(kit);`, 60000);
+
 const removeFrame = (server, fileKey, id) => id && server.execute(fileKey, `
   const n = await figma.getNodeByIdAsync(${q(id)});
   if (n) n.remove();
@@ -183,7 +202,7 @@ async function reads(server, files) {
   const agentTools = new Set(['architect', 'figma-executor', 'reviewer'].flatMap((a) =>
     [...text(`agents/${a}.md`).match(/^tools:.*$/m)[0].matchAll(/mcp__figma-console__(figma_\w+)/g)].map((m) => m[1])));
   const missing = [...agentTools].filter((t) => !listed.has(t));
-  check(`server ${server.version} lists all ${agentTools.size} tools the agents use (${listed.size} listed)`, !missing.length, missing);
+  check(`server ${server.version} lists all ${agentTools.size} tools the agents use (${listed.size} listed)`, agentTools.size > 0 && !missing.length, missing);
 
   // The versions preflight: a tool in a group that's off says so, and can be switched on.
   const off = await server.call('figma_get_file_versions');
@@ -314,7 +333,7 @@ async function card(server, files) {
     const bare = await refusal(payload({ docCardVariables: { ...file.docCardVariables, spacePadding: pad.name } }, stand.card));
     check('a variable name in two collections is refused', /resolves to 2 variables/.test(bare), bare);
 
-    made.kit = true;
+    await markKit(server, file.fileKey);
     const first = await server.execute(file.fileKey, payload({}, stand.card), 120000);
     check('the card draws, with a fresh kit', first.kitDrawn === true && first.bandsRendered.length > 0, first);
     const drawn = await server.execute(file.fileKey, `
@@ -339,18 +358,7 @@ async function card(server, files) {
     check('a header that matches the card is refused, by name', /Status=deprecated/.test(same), same);
   }, async (made) => {
     await removeFrame(server, file.fileKey, made.card);
-    if (made.kit) {
-      await server.execute(file.fileKey, `
-        const kit = figma.root.children.find((p) => p.name === 'Documentation Kit');
-        if (kit) {
-          await kit.loadAsync();
-          if (kit.children.some((n) => !n.name.startsWith('_Doc/'))) throw new Error('the kit page holds something this run did not draw: not deleting it');
-          if (figma.currentPage.id === kit.id) await figma.setCurrentPageAsync(figma.root.children[0]);
-          kit.remove();
-        }
-        figma.root.setSharedPluginData('throughline', 'docKitFile', '');
-        return true;`, 60000);
-    }
+    await removeKit(server, file.fileKey);
   });
 }
 
@@ -397,7 +405,8 @@ async function drift(server, files) {
       script('screens.mjs', 'record', '--system', dir, '--side', 'figma', '--screen', SCREEN, '--target', product.page,
         '--plan', save('plan.json', description), '--file-key', product.fileKey, '--library-pages', product.libraryPages.join(','));
       const offline = script('drift-check.mjs', 'check', '--system', dir, '--allow-empty');
-      check('drift names the components it cannot check', /untracked \(no doc record\): button/.test(offline), offline);
+      const used = product.description.root.children.find((n) => n.component).component;
+      check('drift names the components it cannot check', offline.includes(`untracked (no doc record): ${used}`), offline);
 
       const entries = Object.values(JSON.parse(readFileSync(join(dir, 'design-system/screens.json'), 'utf8')).screens);
       const state = async (list_) => (await server.execute(product.fileKey,
@@ -417,7 +426,6 @@ async function drift(server, files) {
   }
 }
 
-// A kit is only deleted beside this run's own card: `card` refuses a file that has one already.
 async function clean(server, files) {
   const all = Object.values(files);
   await waitFor(server, all);
@@ -427,20 +435,10 @@ async function clean(server, files) {
       await page.loadAsync();
       const names = ${q([SCREEN, `WIP: ${SCREEN}`, `${SCREEN} renamed`])};
       const ours = page.children.filter((n) => names.includes(n.name));
-      const card = ours.some((n) => n.findOne((c) => c.type === 'COMPONENT_SET' && c.name === ${q(STAND_IN)}));
       const removed = ours.map((n) => n.name);
       for (const n of ours) n.remove();
-      const kit = card && figma.root.children.find((p) => p.name === 'Documentation Kit');
-      if (kit && ${q(file === files.system)}) {
-        await kit.loadAsync();
-        if (kit.children.every((n) => n.name.startsWith('_Doc/'))) {
-          if (figma.currentPage.id === kit.id) await figma.setCurrentPageAsync(figma.root.children[0]);
-          kit.remove();
-          figma.root.setSharedPluginData('throughline', 'docKitFile', '');
-          removed.push('Documentation Kit');
-        }
-      }
       return removed;`);
+    if (await removeKit(server, file.fileKey)) removed.push('Documentation Kit');
     console.log(`  ${file.name}: ${removed.length ? `deleted ${removed.join(', ')}` : 'nothing left behind'}`);
   }
 }

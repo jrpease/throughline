@@ -74,6 +74,9 @@ Read from the 1.46.0 and 2.5.1 packages, or run on 2026-12-02.
 | How to spot an untested server | Compare `bundledPluginVersion` with the tested one | Every agent already calls `figma_get_status` | Telling apart servers that ship the same bridge (2.1.2 through 2.5.1). `figma_diagnose` could, for one more call and a new permission in three agents |
 | Live tests | A script in the repo, `ci/figma-live-run.mjs` | The owner asked for them to be scripted, so each bump gets the same test | Rewriting them by hand each time |
 
+The owner agreed to the tool group and the bridge comparison on 2026-12-02, when asked
+about both.
+
 ## Open questions
 
 - **How often to review the pin.** Recommended every minor release, sooner for a security
@@ -96,6 +99,11 @@ Read from the 1.46.0 and 2.5.1 packages, or run on 2026-12-02.
   `ci/README.md`.
 
 Live results on 2.5.1 with bridge 2.1.2, through `ci/figma-live-run.mjs`:
+
+"Back to its start" compares page names, the test page's frames, the number of
+collections and variables, and the doc kit's mark. It doesn't read styles or other pages.
+Drift imports library variables into the product file first, as compose does; they're
+invisible and stay.
 
 | Test | File | Result |
 |---|---|---|
