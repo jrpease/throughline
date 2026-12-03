@@ -160,7 +160,12 @@ Then start with:
 
 This is the reliable entry point for both ways in. It asks first: are you building a design system, or designing on a Figma library your team already uses? Building a system runs environment setup ahead of anything else. Designing on a library only connects Figma, writes nothing else, and sends you to `/throughline:compose-figma` with that file open. (You can also just say *"let's set up my design system"*, but if you have other plugins installed that grab "let's build…" style phrases, the slash command guarantees ThroughLine takes the wheel.)
 
-Update anytime with `/plugin marketplace update throughline-marketplace`.
+Update anytime from a terminal, then restart Claude Code. The first command refreshes the list, and the second updates the plugin:
+
+```
+claude plugin marketplace update throughline-marketplace
+claude plugin update throughline@throughline-marketplace
+```
 
 #### Cursor, Codex, or a generic AGENTS.md agent
 
