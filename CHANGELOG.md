@@ -21,6 +21,10 @@ to [Semantic Versioning](https://semver.org).
 
 ### Added
 
+- **ThroughLine tells you when there's a newer version of itself**, with the command to
+  get it, when you run `/throughline:start` or `/throughline:design-system-status`. It
+  asks the public npm registry for the latest version number and sends nothing about you
+  or your project. Set `THROUGHLINE_NO_UPDATE_CHECK=1` to turn it off.
 - **ThroughLine says when your Figma server or bridge isn't the one it was tested
   with.** It tells you once, with how to update, and carries on. It stops only when a
   tool the step needs isn't there.

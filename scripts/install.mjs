@@ -159,6 +159,9 @@ export function install({ target, dir, pkgRoot = PKG_ROOT }) {
     ...stagePayload(join(pkgRoot, 'references'), join(dir, BASE, 'references')),
     ...stagePayload(join(pkgRoot, 'scripts'), join(dir, BASE, 'scripts'), skipScript),
   ];
+  // update-check.mjs reads this: .throughline/ has no package.json of its own.
+  const { version } = JSON.parse(readFileSync(join(pkgRoot, 'package.json'), 'utf8'));
+  writeText(join(dir, BASE, 'version.json'), `${JSON.stringify({ version, target }, null, 2)}\n`);
   return { target, dir, written, payload };
 }
 

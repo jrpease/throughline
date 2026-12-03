@@ -4,7 +4,11 @@ The user invoked it explicitly, so begin immediately — do **not** invoke any
 brainstorming or planning skill first. There is nothing to brainstorm until the
 environment exists: Figma must be connected before any design work can happen.
 
-**Ask which way in, before anything else.** If `design-system.json` already
+Run `node .throughline/scripts/update-check.mjs`. If it prints a line, a
+newer ThroughLine is out: pass that line on once, then carry on without waiting for an
+answer. If it prints nothing or fails, say nothing about it.
+
+**Ask which way in, before any other question.** If `design-system.json` already
 exists in this folder, skip the question and go straight to the setup skill
 below. Otherwise ask one question, before the setup skill runs (it writes
 `design-system.json` early, and a manifest makes a product file read as a
