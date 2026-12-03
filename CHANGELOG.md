@@ -6,15 +6,33 @@ to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-03
+
+**To get this release in Claude Code,** run these in a terminal, then restart Claude
+Code. The update command our README gave before only refreshed the list, so use both:
+
+```
+claude plugin marketplace update throughline-marketplace
+claude plugin update throughline@throughline-marketplace
+```
+
+To skip this next time, turn on auto-update: `/plugin` → Marketplaces →
+`throughline-marketplace`.
+
+**On Cursor,** re-run the installer. **On Codex or another agent,** re-run it too, then
+in the config you added by hand, set the package to `figma-console-mcp@2.5.1` and add
+`FIGMA_TOOLSETS` set to `inspect` beside the token.
+
+**Then update the bridge once:** close the Desktop Bridge plugin in Figma and run it
+again. If it still shows the old version, import it once more: Plugins → Development →
+Import plugin from manifest → `~/.figma-console-mcp/plugin/manifest.json`.
+
+**You need Node 20 or newer.**
+
 ### Changed
 
 - **The Figma MCP server is pinned to `figma-console-mcp@2.5.1`** (was 1.46.0). It
-  needs Node 20 or newer, and ships Desktop Bridge plugin 2.1.2 (was 1.41.5). To
-  update the bridge, close it in Figma and run it again. If it still shows the old
-  version, import it once more: Plugins → Development → Import plugin from manifest →
-  `~/.figma-console-mcp/plugin/manifest.json`. On Cursor, re-run the installer. On
-  Codex or another agent, change the version in the config you added, and add
-  `FIGMA_TOOLSETS` set to `inspect` beside the token. (#216)
+  needs Node 20 or newer, and ships Desktop Bridge plugin 2.1.2 (was 1.41.5). (#216)
 - **The server lists about 50 tools instead of 130.** Version 2 starts with most of them off,
   and ThroughLine turns on the group it uses. An agent can switch on the others when
   you ask for something that needs them.
