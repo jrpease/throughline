@@ -175,15 +175,23 @@ async function reversible(server, file, body, cleanup) {
 }
 
 // The kit this run draws is marked on the file's root before it exists, and deleted only
-// on that mark: a real kit looks the same. Safe to call when there is nothing to delete.
-const markKit = (server, fileKey) => server.execute(fileKey, "figma.root.setSharedPluginData('throughline', 'liveRunKit', 'drawn by ci/figma-live-run.mjs'); return true;");
+// on that mark: a real kit looks the same. The mark is the time, and stops counting after a
+// day or once it has handed the page to a person, so it can't outlive this kit and delete a
+// real one drawn later. Safe to call when there is nothing to delete.
+const markKit = (server, fileKey) => server.execute(fileKey, `figma.root.setSharedPluginData('throughline', 'liveRunKit', ${q(new Date().toISOString())}); return true;`);
 const removeKit = (server, fileKey) => server.execute(fileKey, `
-  if (!figma.root.getSharedPluginData('throughline', 'liveRunKit')) return false;
+  const mark = figma.root.getSharedPluginData('throughline', 'liveRunKit');
+  if (!mark) return false;
   const kit = figma.root.children.find((p) => p.name === 'Documentation Kit');
   if (kit) {
     await kit.loadAsync();
     const other = kit.children.filter((n) => !/^(_Doc\\/|Status=)/.test(n.name));
-    if (other.length) throw new Error('the Documentation Kit page holds something this run did not draw (' + other[0].name + '): delete the page by hand');
+    const recent = Date.now() - Date.parse(mark) < 24 * 60 * 60 * 1000;
+    if (other.length || !recent) {
+      figma.root.setSharedPluginData('throughline', 'liveRunKit', '');
+      throw new Error((other.length ? 'the Documentation Kit page holds something this run did not draw (' + other[0].name + ')' : 'the Documentation Kit page may be a real one: the live run that marked it was over a day ago')
+        + '. Nothing was deleted. If the kit is left over from a live run, delete the page by hand and clear docKitFile on the file (shared plugin data, throughline)');
+    }
     if (figma.currentPage.id === kit.id) await figma.setCurrentPageAsync(figma.root.children.find((p) => p.id !== kit.id));
     kit.remove();
   }
