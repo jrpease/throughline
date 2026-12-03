@@ -110,8 +110,8 @@ that fits:
 | `pluginVersion` is newer than `bundledPluginVersion` | Nothing. It works, and there's nothing for the user to do. |
 
 **Updating the server:**
-- **Claude Code:** it comes with ThroughLine, so update
-  that. In a terminal: `claude plugin marketplace update throughline-marketplace`, then
+- **Claude Code:** it comes with ThroughLine, so restart Claude Code first, in case an
+  update is waiting. If it's still older, update ThroughLine. In a terminal: `claude plugin marketplace update throughline-marketplace`, then
   `claude plugin update throughline@throughline-marketplace`, then restart Claude Code.
 - **Cursor:** re-run the ThroughLine installer and restart Cursor.
 - **Codex or another agent:** the user added the config by hand, so they change it by
